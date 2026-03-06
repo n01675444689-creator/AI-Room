@@ -1,1 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Digital Room - Grey & White</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #f0f0f0; }
+        canvas { display: block; }
+    </style>
+</head>
+<body>
 
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // 1. Khởi tạo Scene (Cảnh vật)
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xdddddd);
+
+    // 2. Camera (Góc nhìn)
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 2, 5);
+
+    // 3. Renderer (Trình hiển thị)
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    // 4. Tạo căn phòng (Room Structure)
+    const roomSize = 10;
+    const geometry = new THREE.BoxGeometry(roomSize, roomSize * 0.6, roomSize);
+    
+    // Tạo vật liệu cho các mặt (Trần, Sàn, Tường)
+    const materials = [
+        new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.BackSide }), // Tường phải
+        new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.BackSide }), // Tường trái
+        new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.BackSide }), // Trần (Trắng)
+        new THREE.MeshStandardMaterial({ color: 0x888888, side: THREE.BackSide }), // Sàn (Xám)
+        new THREE.MeshStandardMaterial({ color: 0xeeeeee, side: THREE.BackSide }), // Tường sau
+        new THREE.MeshStandardMaterial({ color: 0xeeeeee, side: THREE.BackSide })  // Tường trước
+    ];
+
+    const room = new THREE.Mesh(geometry, materials);
+    room.receiveShadow = true;
+    scene.add(room);
+
+    // 5. Ánh sáng (Lighting)
+    // Ánh sáng môi trường
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambientLight);
+
+    // Đèn trần (Point Light) tạo điểm nhấn hiện đại
+    const pointLight = new THREE.PointLight(0xffffff, 150);
+    pointLight.position.set(0, 2.5, 0);
+    pointLight.castShadow = true;
+    scene.add(pointLight);
+
+    // 6. Điều khiển (Controls) - Để bạn có thể xoay chuột xem phòng
+    const controls = new OrbitControls(camera, renderer.domElement);
+
+    // Xử lý thay đổi kích thước cửa sổ
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 7. Vòng lặp Render
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    console.log("Căn phòng xám trắng đã sẵn sàng để đón nhân vật!");
+</script>
+</body>
+</html>
