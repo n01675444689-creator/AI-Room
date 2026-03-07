@@ -2,18 +2,14 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gia Han's Duplex Apartment - Luxury Modern 3D</title>
+    <title>Gia Han Luxury Duplex 3D</title>
     <style>
-        body { margin: 0; overflow: hidden; background-color: #111; }
-        #overlay { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.6); color: white; padding: 12px; border-radius: 6px; font-family: 'Segoe UI', sans-serif; pointer-events: none; }
+        body { margin: 0; overflow: hidden; background-color: #000; }
+        #loading { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-family: sans-serif; }
     </style>
 </head>
 <body>
-    <div id="overlay">
-        <h3 style="margin:0">Modern Duplex - Phase 1</h3>
-        <p style="margin:5px 0 0; font-size:0.85em;">Phỏng theo thiết kế của bạn. Dùng chuột để khám phá.</p>
-    </div>
+    <div id="loading">Đang khởi tạo căn phòng...</div>
 
 <script type="importmap">
   {
@@ -28,172 +24,119 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-    // === CẤU HÌNH CƠ BẢN ===
+    // --- KHỞI TẠO CƠ BẢN ---
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(12, 6, 15); // Góc nhìn xa để bao quát
+    scene.background = new THREE.Color(0x111111);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(10, 8, 15);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap; // Bóng đổ mềm
     document.body.appendChild(renderer.domElement);
+    document.getElementById('loading').style.display = 'none';
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
 
-    // === TẠO VẬT LIỆU (Tái tạo vật liệu thực tế) ===
-    const loader = new THREE.TextureLoader();
-
-    // Tường bê tông xám
-    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.9, metalness: 0.1 });
+    // --- CẤU TRÚC PHÒNG (Dựa theo ảnh của bạn) ---
     
-    // Sàn gỗ (mô phỏng)
-    const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x4d321d, roughness: 0.7 });
-
-    // === DỰNG CẤU TRÚC PHÒNG (Duplex) ===
-    const room = new THREE.Group();
-
-    // 1. Sàn nhà (Gỗ)
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(25, 20), floorMaterial);
+    // 1. Sàn gỗ xám
+    const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(20, 20),
+        new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8 })
+    );
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
-    room.add(floor);
+    scene.add(floor);
 
-    // 2. Tường sau (Thông tầng)
-    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(25, 12), wallMaterial);
-    backWall.position.set(0, 6, -10); // Chiều cao gấp đôi
-    backWall.receiveShadow = true;
-    room.add(backWall);
-
-    // 3. Tường bên (Trái/Phải, cao)
-    const sideWallGeo = new THREE.PlaneGeometry(20, 12);
+    // 2. Tường Bê tông cao (Thông tầng)
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.9 });
     
-    const leftWall = new THREE.Mesh(sideWallGeo, wallMaterial);
-    leftWall.position.set(-12.5, 6, 0);
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), wallMat);
+    backWall.position.set(0, 6, -10);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), wallMat);
     leftWall.rotation.y = Math.PI / 2;
-    room.add(leftWall);
+    leftWall.position.set(-10, 6, 0);
+    scene.add(leftWall);
 
-    const rightWall = new THREE.Mesh(sideWallGeo, wallMaterial);
-    rightWall.position.set(12.5, 6, 0);
-    rightWall.rotation.y = -Math.PI / 2;
-    room.add(rightWall);
+    // 3. Tầng lửng (Duplex)
+    const loft = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 0.5, 10),
+        new THREE.MeshStandardMaterial({ color: 0xeeeeee })
+    );
+    loft.position.set(5, 6, -5);
+    scene.add(loft);
 
-    // 4. Sàn tầng lửng (Cầu thang đi lên)
-    const loftFloorGeo = new THREE.PlaneGeometry(12, 12);
-    const loftMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff }); // Tường lửng trắng
-    const loftFloor = new THREE.Mesh(loftFloorGeo, loftMaterial);
-    loftFloor.rotation.x = -Math.PI / 2;
-    loftFloor.position.set(6, 6.01, -4); // Độ cao tầng 2
-    room.add(loftFloor);
+    // --- NỘI THẤT ---
 
-    // Lan can tầng lửng (Kính/Kim loại)
-    const raillingGeo = new THREE.BoxGeometry(0.1, 1.2, 12);
-    const raillingMat = new THREE.MeshStandardMaterial({ color: 0x333333, metalness: 0.8, roughness: 0.2, transparent: true, opacity: 0.6 });
-    const railling = new THREE.Mesh(raillingGeo, raillingMat);
-    railling.position.set(0, 6.6, -4);
-    room.add(railling);
+    // Sofa dài màu xám (Giống ảnh)
+    const sofa = new THREE.Mesh(
+        new THREE.BoxGeometry(8, 1, 2.5),
+        new THREE.MeshStandardMaterial({ color: 0x444444 })
+    );
+    sofa.position.set(-4, 0.5, -5);
+    sofa.castShadow = true;
+    scene.add(sofa);
 
-    scene.add(room);
-
-    // === ĐỊNH VỊ NỘI THẤT CHÍNH (Placeholder) ===
-
-    // Sofa Xám (mô phỏng)
-    const sofaBody = new THREE.Mesh(new THREE.BoxGeometry(6, 1, 2.5), new THREE.MeshStandardMaterial({ color: 0x555555 }));
-    sofaBody.position.set(-7, 0.5, -4);
-    sofaBody.castShadow = true;
-    sofaBody.receiveShadow = true;
-    scene.add(sofaBody);
-
-    // Thảm (Sát tường trong ảnh)
-    const rug = new THREE.Mesh(new THREE.PlaneGeometry(8, 6), new THREE.MeshStandardMaterial({ color: 0xcccccc }));
-    rug.rotation.x = -Math.PI / 2;
-    rug.position.set(-5, 0.01, -4);
-    scene.add(rug);
-
-    // Bàn TV (Dài)
-    const tvStand = new THREE.Mesh(new THREE.BoxGeometry(8, 0.5, 1.2), new THREE.MeshStandardMaterial({ color: 0x222222 }));
-    tvStand.position.set(-6, 0.25, -9);
+    // Bàn TV đen bóng
+    const tvStand = new THREE.Mesh(
+        new THREE.BoxGeometry(6, 0.4, 1),
+        new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2 })
+    );
+    tvStand.position.set(-4, 0.2, -9);
     scene.add(tvStand);
 
-    // TV (Đèn hắt tường)
-    const tv = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 2), new THREE.MeshStandardMaterial({ color: 0x000000 }));
-    tv.position.set(-6, 2.5, -9.9);
-    const tvLight = new THREE.PointLight(0xddddff, 2, 5); // Đèn hắt TV
-    tvLight.position.set(-6, 2.5, -9.7);
-    scene.add(tv);
-    scene.add(tvLight);
+    // Thảm sáng màu
+    const rug = new THREE.Mesh(
+        new THREE.PlaneGeometry(7, 5),
+        new THREE.MeshStandardMaterial({ color: 0xaaaaaa })
+    );
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.y = 0.02;
+    rug.position.z = -4;
+    scene.add(rug);
 
-    // Cây thông tầng (Hệ cây xanh)
-    const treeTrunkGeo = new THREE.CylinderGeometry(0.1, 0.1, 6, 16);
-    const treeLeafGeo = new THREE.DodecahedronGeometry(2);
-    const treeMat = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+    // --- ÁNH SÁNG (Điểm mấu chốt để giống ảnh) ---
     
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(treeTrunkGeo, new THREE.MeshStandardMaterial({ color: 0x5d4037 }));
-    const leaves = new THREE.Mesh(treeLeafGeo, treeMat);
-    leaves.position.y = 4;
-    tree.add(trunk);
-    tree.add(leaves);
-    tree.position.set(8, 3, -8); // Vị trí cạnh bếp/vách kính
-    scene.add(tree);
+    // Ánh sáng tổng thể
+    scene.add(new THREE.AmbientLight(0xffffff, 0.3));
 
-    // Bếp/Kệ gỗ phía xa
-    const kitchen = new THREE.Mesh(new THREE.BoxGeometry(10, 3, 2), new THREE.MeshStandardMaterial({ color: 0x6d4c41 }));
-    kitchen.position.set(5, 1.5, -9);
-    scene.add(kitchen);
+    // Đèn chùm hiện đại (Chấm đen giữa phòng)
+    const chandelier = new THREE.Mesh(
+        new THREE.SphereGeometry(0.3),
+        new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    chandelier.position.set(0, 8, 0);
+    scene.add(chandelier);
 
-    // Cầu thang (Placeholder)
-    const stairsGeo = new THREE.BoxGeometry(4, 0.1, 8);
-    const stairs = new THREE.Mesh(stairsGeo, floorMaterial);
-    stairs.position.set(10.5, 3, -4);
-    stairs.rotation.x = -Math.PI / 6; // Độ dốc
-    scene.add(stairs);
+    const pointLight = new THREE.PointLight(0xffffff, 100, 20);
+    pointLight.position.set(0, 8, 0);
+    pointLight.castShadow = true;
+    scene.add(pointLight);
 
-    // === HỆ ÁNH SÁNG NÂNG CAO ===
-
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.1); // Ánh sáng nền cực thấp
-    scene.add(ambientLight);
-
-    // 1. Chùm đèn trung tâm (Phỏng theo ảnh)
-    const chandeliersGroup = new THREE.Group();
-    const chanMat = new THREE.MeshStandardMaterial({color: 0x000000, metalness: 0.9 });
-    
-    for (let i = 0; i < 4; i++) {
-        const lightChan = new THREE.PointLight(0xfff0dd, 50, 15);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2), new THREE.MeshBasicMaterial({color: 0xffffaa}));
-        bulb.position.set(Math.cos(i*Math.PI/2)*2, 0, Math.sin(i*Math.PI/2)*2);
-        
-        lightChan.position.copy(bulb.position);
-        chandelierGroup.add(bulb);
-        chandelierGroup.add(lightChan);
-    }
-    chandelierGroup.position.set(-5, 9, 0); // Vị trí treo giữa thông tầng
-    scene.add(chandelierGroup);
-
-    // 2. Hệ đèn âm trần hắt xuống (Dọc tường)
-    for (let x = -10; x < 12; x += 3) {
-        const cobLight = new THREE.SpotLight(0xffffff, 40, 12, Math.PI/12, 0.5);
-        cobLight.position.set(x, 11.5, 8);
-        cobLight.target.position.set(x, 0, -8);
-        cobLight.castShadow = true;
-        scene.add(cobLight);
-        scene.add(cobLight.target);
+    // Đèn LED hắt tường (Dãy đèn bên trái ảnh)
+    for(let i = -8; i <= 8; i += 4) {
+        const spot = new THREE.SpotLight(0xffffff, 30);
+        spot.position.set(-9.5, 11, i);
+        spot.target.position.set(0, 0, i);
+        scene.add(spot);
     }
 
-    // === PHẦN CỐT LÕI CHO NHÂN VẬT AI ===
-
-    // Vị trí định vị cho Gia Hân (Màu da nhẹ)
-    const giaHanPlaceholderGeo = new THREE.CapsuleGeometry(0.35, 1.1, 4, 16);
-    const giaHanPlaceholderMat = new THREE.MeshStandardMaterial({ color: 0xffdbac, metalness: 0.1 });
-    const giaHan = new THREE.Mesh(giaHanPlaceholderGeo, giaHanPlaceholderMat);
-    
-    // Đặt Gia Hân đứng trên thảm, nhìn về phía Sofa
-    giaHan.position.set(-4, 1.05, -3); 
+    // --- NHÂN VẬT GIA HÂN (Vật mẫu) ---
+    const giaHan = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.4, 1, 4, 16),
+        new THREE.MeshStandardMaterial({ color: 0xffccaa })
+    );
+    giaHan.position.set(-2, 1, -3);
     giaHan.castShadow = true;
     scene.add(giaHan);
 
-    // === VÒNG LẶP CHÍNH ===
+    // --- ANIMATION ---
     function animate() {
         requestAnimationFrame(animate);
         controls.update();
@@ -206,7 +149,6 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
-
 </script>
 </body>
 </html>
